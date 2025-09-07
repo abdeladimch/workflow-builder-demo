@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoho CRM Workflow Automation Builder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: white;
+            border-bottom: 1px solid #ddd;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #ee4c4c 0%, #ff6b6b 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+        
+        .container {
+            display: flex;
+            height: calc(100vh - 70px);
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: white;
+            border-right: 1px solid #ddd;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+        
+        .trigger-item {
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: move;
+            transition: all 0.3s ease;
+        }
+        
+        .trigger-item:hover {
+            background: #e8f4fd;
+            border-color: #2196F3;
+            transform: translateX(5px);
+        }
+        
+        .trigger-icon {
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .main-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .workflow-canvas {
+            background: white;
+            border-radius: 12px;
+            min-height: 600px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        
+        .workflow-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .workflow-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .workflow-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1976D2;
+        }
+        
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #45a049;
+        }
+        
+        .workflow-node {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px auto;
+            max-width: 300px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .workflow-node.trigger {
+            border-color: #4CAF50;
+            background: #f1f8f4;
+        }
+        
+        .workflow-node.action {
+            border-color: #2196F3;
+            background: #e8f4fd;
+        }
+        
+        .workflow-node.condition {
+            border-color: #ff9800;
+            background: #fff3e0;
+        }
+        
+        .node-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .node-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .node-icon.trigger {
+            background: #4CAF50;
+        }
+        
+        .node-icon.action {
+            background: #2196F3;
+        }
+        
+        .node-icon.condition {
+            background: #ff9800;
+        }
+        
+        .node-title {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .node-description {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .node-config {
+            background: rgba(0,0,0,0.03);
+            border-radius: 4px;
+            padding: 8px;
+            font-size: 0.8rem;
+            color: #555;
+        }
+        
+        .connector {
+            width: 2px;
+            height: 30px;
+            background: #ddd;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .connector::after {
+            content: '▼';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ddd;
+            font-size: 0.8rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        .stats-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            min-width: 250px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .stat-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+        
+        .building {
+            animation: buildFlow 0.5s ease;
+        }
+        
+        @keyframes buildFlow {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">Z</div>
+            <div class="logo-text">Zoho CRM Workflow Builder</div>
+        </div>
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-dot"></span>
+                <span>Connected</span>
+            </div>
+            <div class="status-item">
+                <span>5 Active Workflows</span>
+            </div>
+            <div class="status-item">
+                <span>Last sync: 2 min ago</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <div class="section-title">Triggers</div>
+            <div class="trigger-item" onclick="addTrigger('record')">
+                <span class="trigger-icon">📝</span>
+                <span>Record Created/Updated</span>
+            </div>
+            <div class="trigger-item" onclick="addTrigger('time')">
+                <span class="trigger-icon">⏰</span>
+                <span>Time-Based Trigger</span>
+            </div>
+            <div class="trigger-item" onclick="addTrigger('webhook')">
+                <span class="trigger-icon">🔗</span>
+                <span>Webhook Received</span>
+            </div>
+            
+            <div class="section-title" style="margin-top: 30px;">Actions</div>
+            <div class="trigger-item" onclick="addAction('email')">
+                <span class="trigger-icon">📧</span>
+                <span>Send Email</span>
+            </div>
+            <div class="trigger-item" onclick="addAction('update')">
+                <span class="trigger-icon">🔄</span>
+                <span>Update Field</span>
+            </div>
+            <div class="trigger-item" onclick="addAction('task')">
+                <span class="trigger-icon">✅</span>
+                <span>Create Task</span>
+            </div>
+            <div class="trigger-item" onclick="addAction('api')">
+                <span class="trigger-icon">🌐</span>
+                <span>Call External API</span>
+            </div>
+            
+            <div class="section-title" style="margin-top: 30px;">Conditions</div>
+            <div class="trigger-item" onclick="addCondition()">
+                <span class="trigger-icon">🔀</span>
+                <span>If/Then Condition</span>
+            </div>
+        </div>
+        
+        <div class="main-area">
+            <div class="workflow-canvas">
+                <div class="workflow-header">
+                    <div class="workflow-title">Lead Nurture Workflow</div>
+                    <div class="workflow-actions">
+                        <button class="btn btn-primary" onclick="testWorkflow()">Test Workflow</button>
+                        <button class="btn btn-success" onclick="activateWorkflow()">Activate</button>
+                    </div>
+                </div>
+                
+                <div id="workflowContent">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔧</div>
+                        <h3>Start Building Your Workflow</h3>
+                        <p>Click on triggers and actions from the left panel to build your automation</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stats-panel" id="statsPanel" style="display: none;">
+        <h4 style="margin-bottom: 15px;">Workflow Statistics</h4>
+        <div class="stat-item">
+            <span class="stat-label">Executions Today</span>
+            <span class="stat-value" id="executions">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Success Rate</span>
+            <span class="stat-value" id="successRate">0%</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Avg. Runtime</span>
+            <span class="stat-value" id="runtime">0ms</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Active Since</span>
+            <span class="stat-value" id="activeTime">-</span>
+        </div>
+    </div>
+    
+    <script>
+        let workflowSteps = [];
+        let executions = 0;
+        let isActive = false;
+        
+        function addTrigger(type) {
+            const triggers = {
+                'record': {
+                    title: 'Record Created',
+                    desc: 'When a new Lead is created',
+                    config: 'Module: Leads | Event: Create'
+                },
+                'time': {
+                    title: 'Daily at 9 AM',
+                    desc: 'Scheduled trigger every day',
+                    config: 'Frequency: Daily | Time: 09:00 AM'
+                },
+                'webhook': {
+                    title: 'Webhook Trigger',
+                    desc: 'When webhook receives data',
+                    config: 'Endpoint: /api/crm/webhook'
+                }
+            };
+            
+            if (workflowSteps.length === 0) {
+                const workflow = document.getElementById('workflowContent');
+                workflow.innerHTML = '';
+            }
+            
+            const trigger = triggers[type];
+            addNode('trigger', trigger);
+        }
+        
+        function addAction(type) {
+            const actions = {
+                'email': {
+                    title: 'Send Welcome Email',
+                    desc: 'Automated email to new lead',
+                    config: 'Template: Welcome_Series_1'
+                },
+                'update': {
+                    title: 'Update Lead Status',
+                    desc: 'Change status to "Contacted"',
+                    config: 'Field: Status | Value: Contacted'
+                },
+                'task': {
+                    title: 'Create Follow-up Task',
+                    desc: 'Assign task to sales rep',
+                    config: 'Due: +2 days | Priority: High'
+                },
+                'api': {
+                    title: 'Enrich Lead Data',
+                    desc: 'Call Clearbit API for data',
+                    config: 'API: Clearbit | Method: POST'
+                }
+            };
+            
+            if (workflowSteps.length === 0) {
+                alert('Please add a trigger first!');
+                return;
+            }
+            
+            const action = actions[type];
+            addNode('action', action);
+        }
+        
+        function addCondition() {
+            if (workflowSteps.length === 0) {
+                alert('Please add a trigger first!');
+                return;
+            }
+            
+            const condition = {
+                title: 'Check Lead Score',
+                desc: 'If score > 70, proceed',
+                config: 'Condition: Lead_Score > 70'
+            };
+            
+            addNode('condition', condition);
+        }
+        
+        function addNode(type, data) {
+            const workflow = document.getElementById('workflowContent');
+            
+            if (workflowSteps.length === 0) {
+                workflow.innerHTML = '';
+            }
+            
+            if (workflowSteps.length > 0) {
+                const connector = document.createElement('div');
+                connector.className = 'connector';
+                workflow.appendChild(connector);
+            }
+            
+            const node = document.createElement('div');
+            node.className = `workflow-node ${type} building`;
+            
+            const icons = {
+                'trigger': '⚡',
+                'action': '⚙️',
+                'condition': '🔀'
+            };
+            
+            node.innerHTML = `
+                <div class="node-header">
+                    <div class="node-icon ${type}">${icons[type]}</div>
+                    <div class="node-title">${data.title}</div>
+                </div>
+                <div class="node-description">${data.desc}</div>
+                <div class="node-config">${data.config}</div>
+            `;
+            
+            workflow.appendChild(node);
+            workflowSteps.push({ type, data });
+            
+            if (workflowSteps.length > 0) {
+                document.getElementById('statsPanel').style.display = 'block';
+            }
+        }
+        
+        function testWorkflow() {
+            if (workflowSteps.length === 0) {
+                alert('Please build a workflow first!');
+                return;
+            }
+            
+            executions++;
+            document.getElementById('executions').textContent = executions;
+            
+            const nodes = document.querySelectorAll('.workflow-node');
+            nodes.forEach((node, index) => {
+                setTimeout(() => {
+                    node.style.borderColor = '#4CAF50';
+                    node.style.background = '#e8f5e9';
+                    
+                    setTimeout(() => {
+                        node.style.borderColor = '';
+                        node.style.background = '';
+                    }, 1000);
+                }, index * 500);
+            });
+            
+            const successRate = Math.floor(Math.random() * 10 + 90);
+            document.getElementById('successRate').textContent = successRate + '%';
+            
+            const runtime = Math.floor(Math.random() * 500 + 200);
+            document.getElementById('runtime').textContent = runtime + 'ms';
+        }
+        
+        function activateWorkflow() {
+            if (workflowSteps.length === 0) {
+                alert('Please build a workflow first!');
+                return;
+            }
+            
+            isActive = !isActive;
+            const btn = event.target;
+            
+            if (isActive) {
+                btn.textContent = 'Deactivate';
+                btn.className = 'btn btn-primary';
+                document.getElementById('activeTime').textContent = new Date().toLocaleTimeString();
+                alert('Workflow activated successfully!');
+            } else {
+                btn.textContent = 'Activate';
+                btn.className = 'btn btn-success';
+                document.getElementById('activeTime').textContent = '-';
+                alert('Workflow deactivated');
+            }
+        }
+        
+        // Pre-build a sample workflow on load
+        setTimeout(() => {
+            addTrigger('webhook');
+            setTimeout(() => {
+                addCondition();
+                setTimeout(() => {
+                    addAction('email');
+                    setTimeout(() => {
+                        addAction('update');
+                    }, 500);
+                }, 500);
+            }, 500);
+        }, 1000);
+    </script>
+</body>
+</html>
